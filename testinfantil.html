@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🌟 Mi Opinión Cuenta - Evaluación para niños</title>
+    <!-- Fuente amigable -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+    <!-- Librería para generar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9f3e6 0%, #ffe9d6 100%);
+            font-family: 'Quicksand', sans-serif;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor principal que se exportará a PDF */
+        #export-content {
+            max-width: 820px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.10);
+            padding: 30px 35px 40px 35px;
+            margin-bottom: 25px;
+            border: 4px solid #fff6ed;
+        }
+
+        /* Encabezado */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #fff1e0, #ffe4d4);
+            padding: 25px 15px;
+            border-radius: 40px;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            color: #4a2e1b;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+        .header .sub {
+            font-size: 1.1rem;
+            color: #6b4c36;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.6);
+            display: inline-block;
+            padding: 8px 25px;
+            border-radius: 40px;
+            margin-top: 6px;
+        }
+
+        .intro-text {
+            background: #f2f9ff;
+            padding: 18px 22px;
+            border-radius: 30px;
+            border-left: 8px solid #ffb07c;
+            margin-bottom: 30px;
+            font-size: 1rem;
+            color: #3d3d3d;
+            line-height: 1.5;
+        }
+        .intro-text strong {
+            color: #c45a2c;
+        }
+
+        /* Secciones */
+        .section {
+            background: #fefcf9;
+            border-radius: 30px;
+            padding: 18px 22px 10px 22px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f5ede6;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #3e2c1e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 3px dashed #f0d5c0;
+            padding-bottom: 10px;
+        }
+        .section-title span {
+            font-size: 2rem;
+        }
+
+        /* Cada pregunta */
+        .question-item {
+            margin-bottom: 18px;
+            padding: 8px 6px 8px 12px;
+            background: #ffffff;
+            border-radius: 20px;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+        .question-item:hover {
+            border-color: #fadbc8;
+            background: #fffbf8;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #2c1f14;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .question-text .num {
+            background: #fad2b0;
+            color: #4d2b15;
+            font-weight: 700;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        /* Opciones de respuesta (radio buttons grandes) */
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 5px;
+            margin-left: 5px;
+        }
+        .options label {
+            background: #f2f0ed;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #3a2a1d;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            flex: 1 0 auto;
+            justify-content: center;
+            min-width: 60px;
+        }
+        .options label:hover {
+            transform: scale(0.97);
+            background: #e8e0d8;
+        }
+        .options input[type="radio"] {
+            display: none;
+        }
+        /* Colores personalizados según la opción */
+        .options label[data-value="0"] { background: #d4edda; border-color: #b7dfb9; } /* Nunca */
+        .options label[data-value="1"] { background: #fff3cd; border-color: #ffdf9e; } /* A veces */
+        .options label[data-value="2"] { background: #ffe0b5; border-color: #fcc98c; } /* Casi siempre */
+        .options label[data-value="3"] { background: #f8d7da; border-color: #f5b7b7; } /* Siempre */
+
+        /* Estilo cuando el radio está seleccionado */
+        .options input[type="radio"]:checked + label {
+            border: 3px solid #4a2e1b;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transform: scale(0.98);
+        }
+        .options input[type="radio"]:checked + label[data-value="0"] { background: #a3d8a8; }
+        .options input[type="radio"]:checked + label[data-value="1"] { background: #f5d98a; }
+        .options input[type="radio"]:checked + label[data-value="2"] { background: #f7be7a; }
+        .options input[type="radio"]:checked + label[data-value="3"] { background: #eea8a8; }
+
+        /* Pregunta abierta (Q14) */
+        .open-text {
+            margin: 10px 0 5px 0;
+        }
+        .open-text textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 30px;
+            border: 2px solid #f0d5c0;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 60px;
+            background: #fffbf7;
+            transition: 0.2s;
+        }
+        .open-text textarea:focus {
+            border-color: #c48a64;
+            outline: none;
+            box-shadow: 0 0 0 4px #fae3d4;
+        }
+
+        /* Botones (fuera del área de exportación) */
+        #button-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            max-width: 820px;
+            width: 100%;
+            margin-top: 5px;
+        }
+        .btn {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            padding: 16px 38px;
+            border: none;
+            border-radius: 60px;
+            background: white;
+            color: #3d2b1b;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid #ebd6c8;
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+        .btn-primary {
+            background: #ffb07c;
+            border-color: #e89258;
+            color: #2b1a0d;
+        }
+        .btn-primary:hover {
+            background: #ff9f62;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(255, 140, 50, 0.3);
+        }
+        .btn-success {
+            background: #7ecf9c;
+            border-color: #51b074;
+            color: #1b3d26;
+        }
+        .btn-success:hover {
+            background: #5dc086;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(80, 200, 120, 0.3);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Sección de Resultados (oculta inicialmente) */
+        #result-section {
+            margin-top: 25px;
+            padding: 25px 22px;
+            border-radius: 40px;
+            background: #fcf8f3;
+            border: 3px dashed #cfb8a8;
+            display: none;
+        }
+        #result-section.show {
+            display: block;
+            animation: fadeSlide 0.5s ease;
+        }
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .result-badge {
+            font-size: 3.5rem;
+            text-align: center;
+        }
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 5px 0 12px 0;
+        }
+        .result-box {
+            padding: 18px 20px;
+            border-radius: 30px;
+            background: white;
+            margin: 12px 0;
+            border-left: 12px solid #ccc;
+        }
+        .result-box.green { border-color: #4caf84; }
+        .result-box.yellow { border-color: #f3b33d; }
+        .result-box.orange { border-color: #f28b42; }
+        .result-box.red { border-color: #e06464; }
+
+        .result-box ul {
+            padding-left: 22px;
+            margin: 8px 0;
+            line-height: 1.7;
+        }
+        .result-box ul li {
+            margin-bottom: 6px;
+        }
+        .teacher-alert {
+            background: #ffe5e0;
+            padding: 14px 18px;
+            border-radius: 20px;
+            border: 2px solid #dc7a6b;
+            color: #6b2c1f;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        /* Pie de página en PDF */
+        .pdf-footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #a28d7c;
+            border-top: 2px solid #f0e3d9;
+            padding-top: 18px;
+        }
+
+        /* Ocultar elementos al exportar a PDF */
+        .no-export {
+            display: inline-block;
+        }
+        @media print {
+            .no-export {
+                display: none !important;
+            }
+            body {
+                background: white;
+                padding: 10px;
+            }
+            #export-content {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                border-radius: 20px;
+            }
+            .options label {
+                break-inside: avoid;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            #export-content {
+                padding: 18px 16px;
+                border-radius: 40px;
+            }
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            .section-title {
+                font-size: 1.2rem;
+            }
+            .question-text {
+                font-size: 0.95rem;
+            }
+            .options label {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+                min-width: 50px;
+            }
+            .btn {
+                font-size: 1rem;
+                padding: 14px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTENIDO QUE SE EXPORTA A PDF (sin botones) -->
+    <div id="export-content">
+        <div class="header">
+            <h1>🌟 ¡Mi Opinión Cuenta! 🌟</h1>
+            <div class="sub">🎒 Evaluación para niños de 1° de Primaria</div>
+        </div>
+
+        <div class="intro-text">
+            <strong>👨‍👩‍👧‍👦 Querida familia:</strong> Lee cada pregunta en voz alta. Tu hijo o hija puede elegir la respuesta que mejor describa cómo se siente. <br />
+            <span style="background: #ffe3d0; padding: 2px 12px; border-radius: 30px;">🗣️ Recuerda: ¡No hay respuestas correctas ni incorrectas!</span>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="evalForm">
+            <!-- SECCIÓN 1 -->
+            <div class="section">
+                <div class="section-title"><span>👫</span> En mi salón de clases</div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">1</span> ¿Tus compañeros se ríen de ti o se burlan cuando te equivocas en algo?</div>
+                    <div class="options" data-q="q1">
+                        <input type="radio" name="q1" id="q1_0" value="0" />
+                        <label for="q1_0" data-value="0">Nunca</label>
+                        <input type="radio" name="q1" id="q1_1" value="1" />
+                        <label for="q1_1" data-value="1">A veces</label>
+                        <input type="radio" name="q1" id="q1_2" value="2" />
+                        <label for="q1_2" data-value="2">Casi siempre</label>
+                        <input type="radio" name="q1" id="q1_3" value="3" />
+                        <label for="q1_3" data-value="3">Siempre</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">2</span> ¿Algunos niños te insultan, te ponen apodos que no te gustan o te dicen cosas que te hacen sentir mal?</div>
+                    <div class="options" data-q="q2">
+                        <input type="radio" name="q2" id="q2_0" value="0" />
+                        <label for="q2_0" data-value="0">Nunca</label>
+                        <input type="radio" name="q2" id="q2_1" value="1" />
+                        <label for="q2_1" data-value="1">A veces</label>
+                        <input type="radio" name="q2" id="q2_2" value="2" />
+                        <label for="q2_2" data-value="2">Casi siempre</label>
+                        <input type="radio" name="q2" id="q2_3" value="3" />
+                        <label for="q2_3" data-value="3">Siempre</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">3</span> ¿Hay niños que no te dejan jugar con ellos o te dicen que no te juntes con su grupo?</div>
+                    <div class="options" data-q="q3">
+                        <input type="radio" name="q3" id="q3_0" value="0" />
+                        <label for="q3_0" data-value="0">Nunca</label>
+                        <input type="radio" name="q3" id="q3_1" value="1" />
+                        <label for="q3_1" data-value="1">A veces</label>
+                        <input type="radio" name="q3" id="q3_2" value="2" />
+                        <label for="q3_2" data-value="2">Casi siempre</label>
+                        <input type="radio" name="q3" id="q3_3" value="3" />
+                        <label for="q3_3" data-value="3">Siempre</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">4</span> ¿Sientes que tus compañeros te empujan, te pegan o te hacen daño a propósito?</div>
+                    <div class="options" data-q="q4">
+                        <input type="radio" name="q4" id="q4_0" value="0" />
+                        <label for="q4_0" data-value="0">Nunca</label>
+                        <input type="radio" name="q4" id="q4_1" value="1" />
+                        <label for="q4_1" data-value="1">A veces</label>
+                        <input type="radio" name="q4" id="q4_2" value="2" />
+                        <label for="q4_2" data-value="2">Casi siempre</label>
+                        <input type="radio" name="q4" id="q4_3" value="3" />
+                        <label for="q4_3" data-value="3">Siempre</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">5</span> ¿Hay niños que esconden tus cosas o te las quitan sin permiso?</div>
+                    <div class="options" data-q="q5">
+                        <input type="radio" name="q5" id="q5_0" value="0" />
+                        <label for="q5_0" data-value="0">Nunca</label>
+                        <input type="radio" name="q5" id="q5_1" value="1" />
+                        <label for="q5_1" data-value="1">A veces</label>
+                        <input type="radio" name="q5" id="q5_2" value="2" />
+                        <label for="q5_2" data-value="2">Casi siempre</label>
+                        <input type="radio" name="q5" id="q5_3" value="3" />
+                        <label for="q5_3" data-value="3">Siempre</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2 -->
+            <div class="section">
+                <div class="section-title"><span>🏃‍♂️</span> En el patio, comedor y pasillos</div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">6</span> ¿En el recreo o en el patio, hay niños que no te dejan jugar o te apartan?</div>
+                    <div class="options" data-q="q6">
+                        <input type="radio" name="q6" id="q6_0" value="0" />
+                        <label for="q6_0" data-value="0">Nunca</label>
+                        <input type="radio" name="q6" id="q6_1" value="1" />
+                        <label for="q6_1" data-value="1">A veces</label>
+                        <input type="radio" name="q6" id="q6_2" value="2" />
+                        <label for="q6_2" data-value="2">Casi siempre</label>
+                        <input type="radio" name="q6" id="q6_3" value="3" />
+                        <label for="q6_3" data-value="3">Siempre</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">7</span> ¿En el comedor, te sientes solo o hay niños que te molestan mientras comes?</div>
+                    <div class="options" data-q="q7">
+                        <input type="radio" name="q7" id="q7_0" value="0" />
+                        <label for="q7_0" data-value="0">Nunca</label>
+                        <input type="radio" name="q7" id="q7_1" value="1" />
+                        <label for="q7_1" data-value="1">A veces</label>
+                        <input type="radio" name="q7" id="q7_2" value="2" />
+                        <label for="q7_2" data-value="2">Casi siempre</label>
+                        <input type="radio" name="q7" id="q7_3" value="3" />
+                        <label for="q7_3" data-value="3">Siempre</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">8</span> ¿En los pasillos o en otras partes del colegio, te sientes seguro o te da miedo encontrarte con algunos niños?</div>
+                    <div class="options" data-q="q8">
+                        <input type="radio" name="q8" id="q8_0" value="0" />
+                        <label for="q8_0" data-value="0">Nunca</label>
+                        <input type="radio" name="q8" id="q8_1" value="1" />
+                        <label for="q8_1" data-value="1">A veces</label>
+                        <input type="radio" name="q8" id="q8_2" value="2" />
+                        <label for="q8_2" data-value="2">Casi siempre</label>
+                        <input type="radio" name="q8" id="q8_3" value="3" />
+                        <label for="q8_3" data-value="3">Siempre</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3 -->
+            <div class="section">
+                <div class="section-title"><span>👩‍🏫</span> Mi profesora</div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">9</span> Cuando tienes un problema con un compañero, ¿crees que tu profesora te escucha y te ayuda a solucionarlo?</div>
+                    <div class="options" data-q="q9">
+                        <input type="radio" name="q9" id="q9_0" value="0" />
+                        <label for="q9_0" data-value="0">Siempre</label>
+                        <input type="radio" name="q9" id="q9_1" value="1" />
+                        <label for="q9_1" data-value="1">Casi siempre</label>
+                        <input type="radio" name="q9" id="q9_2" value="2" />
+                        <label for="q9_2" data-value="2">A veces</label>
+                        <input type="radio" name="q9" id="q9_3" value="3" />
+                        <label for="q9_3" data-value="3">Nunca</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">10</span> ¿Sientes que tu profesora te da seguridad y te cuida en el salón?</div>
+                    <div class="options" data-q="q10">
+                        <input type="radio" name="q10" id="q10_0" value="0" />
+                        <label for="q10_0" data-value="0">Siempre</label>
+                        <input type="radio" name="q10" id="q10_1" value="1" />
+                        <label for="q10_1" data-value="1">Casi siempre</label>
+                        <input type="radio" name="q10" id="q10_2" value="2" />
+                        <label for="q10_2" data-value="2">A veces</label>
+                        <input type="radio" name="q10" id="q10_3" value="3" />
+                        <label for="q10_3" data-value="3">Nunca</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">11</span> Cuando le dices a tu profesora que alguien te está molestando, ¿ella hace algo para ayudarte o le resta importancia a lo que le cuentas?</div>
+                    <div class="options" data-q="q11">
+                        <input type="radio" name="q11" id="q11_0" value="0" />
+                        <label for="q11_0" data-value="0">Nunca le resta importancia (siempre ayuda)</label>
+                        <input type="radio" name="q11" id="q11_1" value="1" />
+                        <label for="q11_1" data-value="1">A veces le resta importancia</label>
+                        <input type="radio" name="q11" id="q11_2" value="2" />
+                        <label for="q11_2" data-value="2">Casi siempre le resta importancia</label>
+                        <input type="radio" name="q11" id="q11_3" value="3" />
+                        <label for="q11_3" data-value="3">Siempre le resta importancia</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 4 -->
+            <div class="section">
+                <div class="section-title"><span>❤️</span> Mis sentimientos</div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">12</span> ¿Te gusta ir al colegio o prefieres quedarte en casa?</div>
+                    <div class="options" data-q="q12">
+                        <input type="radio" name="q12" id="q12_0" value="0" />
+                        <label for="q12_0" data-value="0">Me encanta ir</label>
+                        <input type="radio" name="q12" id="q12_1" value="1" />
+                        <label for="q12_1" data-value="1">A veces prefiero quedarme</label>
+                        <input type="radio" name="q12" id="q12_2" value="2" />
+                        <label for="q12_2" data-value="2">Casi siempre prefiero quedarme</label>
+                        <input type="radio" name="q12" id="q12_3" value="3" />
+                        <label for="q12_3" data-value="3">Siempre prefiero quedarme</label>
+                    </div>
+                </div>
+
+                <div class="question-item">
+                    <div class="question-text"><span class="num">13</span> ¿Tienes amigos con los que te sientes bien y con los que te gusta jugar?</div>
+                    <div class="options" data-q="q13">
+                        <input type="radio" name="q13" id="q13_0" value="0" />
+                        <label for="q13_0" data-value="0">Sí, muchos</label>
+                        <input type="radio" name="q13" id="q13_1" value="1" />
+                        <label for="q13_1" data-value="1">A veces</label>
+                        <input type="radio" name="q13" id="q13_2" value="2" />
+                        <label for="q13_2" data-value="2">Casi nunca</label>
+                        <input type="radio" name="q13" id="q13_3" value="3" />
+                        <label for="q13_3" data-value="3">No, ninguno</label>
+                    </div>
+                </div>
+
+                <div class="question-item open-text">
+                    <div class="question-text"><span class="num">14</span> En general, ¿cómo te sientes cuando estás en el colegio?</div>
+                    <textarea name="q14" placeholder="Ejemplo: Me siento feliz / A veces tengo miedo / Me siento enojado... (Escribe lo que tu hijo o hija te diga)"></textarea>
+                </div>
+            </div>
+        </form>
+
+        <!-- CONTENEDOR DE RESULTADOS (se muestra con JS) -->
+        <div id="result-section">
+            <div class="result-badge" id="resultEmoji">🟢</div>
+            <div class="result-title" id="resultTitle">¡Todo va bien!</div>
+            <div class="result-box" id="resultBox">
+                <div id="resultMessage"></div>
+                <div id="teacherWarning" class="teacher-alert" style="display:none;">
+                    ⚠️ <strong>Atención especial:</strong> Tu hijo o hija siente que su profesora no le da el apoyo necesario. Esto es un factor de riesgo muy importante. Es prioritario hablar con la dirección del colegio.
+                </div>
+            </div>
+            <div class="pdf-footer">
+                📋 Evaluación realizada en familia · Fecha: <span id="pdfDate"></span>
+            </div>
+        </div>
+
+    </div> <!-- FIN EXPORT-CONTENT -->
+
+    <!-- ÁREA DE BOTONES (fuera del PDF) -->
+    <div id="button-area">
+        <button class="btn btn-primary" id="calculateBtn">🔍 Ver mi resultado</button>
+        <button class="btn btn-success" id="downloadBtn" disabled>📥 Descargar en PDF</button>
+    </div>
+
+    <script>
+        (function() {
+            const calculateBtn = document.getElementById('calculateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const resultSection = document.getElementById('result-section');
+
+            // Referencias a elementos del resultado
+            const resultEmoji = document.getElementById('resultEmoji');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            const teacherWarning = document.getElementById('teacherWarning');
+            const pdfDate = document.getElementById('pdfDate');
+
+            // Evento para calcular
+            calculateBtn.addEventListener('click', function() {
+                // Validar que todas las preguntas (1 a 13) estén respondidas
+                const questionNames = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13'];
+                let allAnswered = true;
+                let firstEmpty = null;
+
+                for (let name of questionNames) {
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (!selected) {
+                        allAnswered = false;
+                        firstEmpty = name;
+                        break;
+                    }
+                }
+
+                if (!allAnswered) {
+                    alert('🌸 ¡Falta responder una pregunta! Revisa la número ' + firstEmpty.toUpperCase() + ' para ver tu resultado.');
+                    return;
+                }
+
+                // Recoger puntajes
+                let total = 0;
+                // Q1 a Q8 (0 a 3 directo)
+                for (let i = 1; i <= 8; i++) {
+                    const el = document.querySelector(`input[name="q${i}"]:checked`);
+                    if (el) total += parseInt(el.value, 10);
+                }
+                // Q9 y Q10 (invertido: 0=Siempre, 3=Nunca)
+                for (let i = 9; i <= 10; i++) {
+                    const el = document.querySelector(`input[name="q${i}"]:checked`);
+                    if (el) total += parseInt(el.value, 10);
+                }
+                // Q11 (0=Nunca resta, 3=Siempre resta)
+                const q11 = document.querySelector(`input[name="q11"]:checked`);
+                if (q11) total += parseInt(q11.value, 10);
+                // Q12 y Q13 (0=positivo, 3=negativo)
+                for (let i = 12; i <= 13; i++) {
+                    const el = document.querySelector(`input[name="q${i}"]:checked`);
+                    if (el) total += parseInt(el.value, 10);
+                }
+
+                // Calcular puntaje máximo = 13*3 = 39? Wait, Q1-Q8 = 8, Q9-Q10=2, Q11=1, Q12-Q13=2 => total 13 preguntas *3 = 39.
+                // Ajustamos rangos.
+                const maxScore = 39;
+                let level = '';
+                let emoji = '';
+                let title = '';
+                let message = '';
+
+                if (total <= 6) {
+                    level = 'green';
+                    emoji = '🟢';
+                    title = '¡Ambiente muy seguro!';
+                    message = `
+                        <strong>¡Qué alegría!</strong> Tu hijo o hija se siente muy bien en el colegio. 
+                        Se nota que tiene un entorno lleno de confianza.
+                        <br><br>
+                        <strong>👨‍👩‍👧 Recomendación:</strong> Sigan fomentando esta comunicación abierta. Pregúntale siempre cómo fue su día para mantenerlo así.
+                    `;
+                } else if (total <= 14) {
+                    level = 'yellow';
+                    emoji = '🟡';
+                    title = 'Hay algunas señales de atención';
+                    message = `
+                        <strong>Ojo, hay cositas que no le gustan del todo.</strong> 
+                        Tu hijo o hija ha mencionado situaciones que pueden ser el inicio de algún problema.
+                        <br><br>
+                        <strong>👨‍👩‍👧 Recomendación:</strong> Conversa con su profesora para contarle estas impresiones. Pide que esté más atenta a las interacciones de tu hijo en el recreo y en el salón.
+                    `;
+                } else if (total <= 26) {
+                    level = 'orange';
+                    emoji = '🟠';
+                    title = 'Situación delicada. ¡Es momento de actuar!';
+                    message = `
+                        <strong>Las respuestas indican que tu hijo está pasando por momentos difíciles.</strong> 
+                        No se siente completamente seguro y podría estar enfrentando burlas o exclusión.
+                        <br><br>
+                        <strong>👨‍👩‍👧 Recomendación URGENTE:</strong> Solicita una reunión con la profesora y el director del colegio. Lleva anotadas las situaciones específicas. No dejes pasar el tiempo.
+                    `;
+                } else {
+                    level = 'red';
+                    emoji = '🔴';
+                    title = 'Alerta máxima. Necesita ayuda inmediata';
+                    message = `
+                        <strong>Tu hijo o hija no se siente seguro en el colegio.</strong> 
+                        Los resultados muestran un nivel alto de malestar. Es muy importante actuar ya.
+                        <br><br>
+                        <strong>👨‍👩‍👧 Recomendación URGENTÍSIMA:</strong> Acude al colegio de inmediato. Pide apoyo profesional (psicólogo infantil). 
+                        Recuerda que el bienestar emocional de tu hijo es lo primero. 
+                        También puedes llamar al <strong>Teléfono ANAR: 900 20 20 10</strong>.
+                    `;
+                }
+
+                // Mostrar resultados
+                resultEmoji.textContent = emoji;
+                resultTitle.textContent = title;
+                resultMessage.innerHTML = message;
+                resultSection.className = 'show';
+
+                // Cambiar color del borde de la caja
+                const box = document.getElementById('resultBox');
+                box.className = 'result-box ' + level;
+
+                // Verificar si el niño siente que la profe no lo apoya (Q9 o Q10 con valor >=2, o Q11 con valor >=2)
+                const q9Val = parseInt(document.querySelector('input[name="q9"]:checked')?.value || 0, 10);
+                const q10Val = parseInt(document.querySelector('input[name="q10"]:checked')?.value || 0, 10);
+                const q11Val = parseInt(document.querySelector('input[name="q11"]:checked')?.value || 0, 10);
+
+                if (q9Val >= 2 || q10Val >= 2 || q11Val >= 2) {
+                    teacherWarning.style.display = 'block';
+                } else {
+                    teacherWarning.style.display = 'none';
+                }
+
+                // Fecha para el pie de PDF
+                const now = new Date();
+                pdfDate.textContent = now.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+
+                // Habilitar botón de descarga
+                downloadBtn.disabled = false;
+
+                // Desplazar suavemente hacia los resultados
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+            // Evento para descargar PDF
+            downloadBtn.addEventListener('click', function() {
+                const element = document.getElementById('export-content');
+                const opt = {
+                    margin: [0.5, 0.5, 0.5, 0.5],
+                    filename: 'evaluacion_bullying_primer_grado.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        letterRendering: true,
+                    },
+                    jsPDF: {
+                        unit: 'in',
+                        format: 'a4',
+                        orientation: 'portrait'
+                    }
+                };
+                // Mostrar un pequeño feedback
+                downloadBtn.textContent = '⏳ Generando PDF...';
+                downloadBtn.disabled = true;
+                html2pdf().set(opt).from(element).save().then(function() {
+                    downloadBtn.innerHTML = '📥 Descargar en PDF';
+                    downloadBtn.disabled = false;
+                }).catch(function(err) {
+                    console.error(err);
+                    alert('Hubo un error al generar el PDF. Intenta usar "Imprimir > Guardar como PDF" desde el navegador.');
+                    downloadBtn.innerHTML = '📥 Descargar en PDF';
+                    downloadBtn.disabled = false;
+                });
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
